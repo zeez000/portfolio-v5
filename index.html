@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Abdul Azeez portfolio</title>
+
+<meta name="description" content="Abdul Azeez, DevOps, cloud and infrastructure engineer in Bengaluru. Break this page, rewind the crash, then paste your own error.">
+<meta property="og:title" content="Abdul Azeez, DevOps, Cloud and Infrastructure"><meta property="og:description" content="Break this page, rewind the crash, then paste your own container error."><meta property="og:type" content="website"><meta property="og:url" content="https://zeez000.github.io/portfolio-v5/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23e9ecec'/%3E%3Cpath d='M7 5h18v22H7z' fill='%23fff' stroke='%23121413' stroke-width='2'/%3E%3Cpath d='M7 13l8 3 3-11M15 16l10 4M15 16l-3 11' stroke='%23121413' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="field" aria-hidden="true"></canvas>
+<a class="skip" href="#work">Skip to my work</a>
+<header class="top"><nav aria-label="Main">
+  <b>Abdul Azeez</b>
+  <a href="#try" class="opt">Try your error</a><a href="#work">Work</a><a href="#contact">Contact</a>
+  <a href="abdul-azeez-resume.pdf" class="opt">Résumé</a>
+  <button class="xbtn" id="xray" aria-pressed="false"><i></i>X-ray</button>
+</nav></header>
+
+<main>
+<section class="hero" id="top" data-x="hero"><div class="wrap">
+  <div class="stage" id="stage">
+    <div class="face" id="face">
+      <div class="level"></div>
+      <div class="say"><h1 class="w">Abdul Azeez builds systems, breaks them on purpose, and finds out why.</h1>
+        <p class="lede w">DevOps, cloud and infrastructure engineer, early in my career. Open to an entry-level role, and to fixing something that keeps breaking for you.</p>
+        <div class="acts"><a class="btn full" href="#work">See the work</a><a class="btn" href="#try">Try your own error</a></div></div>
+      <div class="read"><div class="mem"><span class="num"></span><span>MB of 96 in use</span></div>
+        <ul><li class="s-web">web</li><li class="s-api">orders-api</li><li class="s-db">database</li></ul>
+        <div class="beat"><svg viewBox="0 0 118 28" width="118" height="28" aria-hidden="true"><polyline id="beat" points="0,18 117,18"/></svg><span>This page draws a frame every <b id="ms">16.7 ms</b></span></div></div>
+    </div>
+    <div class="shards" id="shards" aria-hidden="true"></div>
+  </div>
+  <div class="dock">
+    <div class="ends"><p id="tell" role="status">Everything is running. Pick a fault, or press the glass.</p><span id="clock"></span><span class="time tools2"><button id="rewind">Rewind</button><button id="mend">Repair</button></span></div>
+    <div class="bar"><input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Time bar. Drag back to rewind the crash" disabled><div class="marks" id="marks"></div></div>
+    <div class="faults" role="group" aria-label="Choose a fault"><button data-f="leak"><b>Leak memory</b>The page slowly fills up</button><button data-f="data"><b>Lose the database</b>The words disappear</button><button data-f="typo"><b>Deploy a typo</b>The design falls off</button></div>
+    <ol class="clues" id="clues"></ol>
+  </div>
+</div></section>
+
+<section class="band" id="try" data-x="rules"><div class="wrap">
+  <div class="two top0"><div class="text"><h2>Now try it on your own problem</h2>
+    <p class="lede">Paste what your container said before it died. Docker Detective’s rules will read it here, in your browser. Nothing you paste is sent or saved.</p>
+    <div class="paste"><label for="log">A log, Docker’s error message or the output of <code>docker inspect</code></label><textarea id="log" rows="9" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+      <div class="acts"><button class="btn full" id="diagnose">Diagnose</button><button class="btn" id="clear">Clear</button></div></div>
+    <div class="tries"><span>Or try one of these:</span><div id="samples"></div></div></div>
+  <div class="answer glass" id="answer" role="status" tabindex="-1"></div></div>
+</div></section>
+
+<section class="band open" id="work" data-x="ci"><div class="wrap">
+  <h2>Every project here is built around something going wrong</h2>
+  <p class="lede">A container dies. An assistant doesn’t know the answer. Two people buy the last item. Each demo below shows the failure first, then what my code does about it. Red on this site always means something has failed.</p>
+  <ul class="index" id="index"></ul>
+</div></section>
+
+<section class="band" id="docker" data-x="rules"><div class="wrap">
+  <div class="two">
+    <div class="text">
+      <h2>Docker Detective explains why containers die</h2>
+      <p class="lede">When a container crashes, it saves the evidence before it disappears, names the likely cause, says how sure it is, and suggests what to try.</p>
+      <p>It uses fixed rules, not AI, so the same evidence always gives the same answer. It can only read from Docker: it cannot start, stop or change anything.</p>
+      <p>79 unit tests cover it. On every change, CI also breaks real Postgres, MySQL, Nginx, Redis and Node containers and checks each verdict.</p>
+      <div class="links"><a href="https://github.com/zeez000/devops/tree/main/docker-detective">Source code</a><a href="#try">Try it on your own error</a></div>
+      <p class="note">Python, FastAPI, SQLite, Docker Compose, GitHub Actions</p>
+    </div>
+    <figure class="shot"><img src="img/docker-detective.webp" width="1360" height="1092" alt="Docker Detective showing a case: the container memory-leak ran out of memory and was killed, with evidence, advice and a rising memory chart"></figure>
+  </div>
+  <dl class="knows">
+    <div><dt>Out of memory</dt><dd>Docker’s own out-of-memory flag, not just exit code 137</dd></div>
+    <div><dt>Killed from outside</dt><dd>Exit code 137 with no flag and no stop request</dd></div>
+    <div><dt>Ignored a stop request</dt><dd>Docker sent SIGTERM, then had to send SIGKILL</dd></div>
+    <div><dt>Could not start</dt><dd>Port taken, missing command, wrong processor type or bad mount</dd></div>
+    <div><dt>App failure</dt><dd>Database unreachable, wrong login or missing package, read from the log</dd></div>
+    <div><dt>Restart loop</dt><dd>Three failures in five minutes, kept together as one case</dd></div>
+    <div><dt>Unhealthy</dt><dd>A failing health check, with what the check said</dd></div>
+    <div><dt>Stopped by you</dt><dd>No case at all. A normal stop is not a failure</dd></div>
+  </dl>
+</div></section>
+
+<section class="band" id="jarvis" data-x="jarvis"><div class="wrap two flip">
+  <div class="chat glass"><ol id="chat" aria-live="polite"></ol><button class="btn full" id="teach">Teach it the answer</button>
+    <p class="note">A replay of answers from its real test, sped up. On my laptop it writes about 4 tokens a second.</p></div>
+  <div class="text">
+    <h2>Jarvis remembers being corrected</h2>
+    <p class="lede">A private assistant that runs entirely on my laptop, with no graphics card and no subscription. Correct it, and it remembers.</p>
+    <p>I tested it on invented facts, so the model could not already know them:</p>
+    <div class="dots" id="dots"></div>
+    <p>None of those facts leaked into five unrelated answers. A false correction was held as “pending” instead of being believed. Facts are kept in memory; the model itself was never retrained.</p>
+    <p>On a fixed exam of 85 questions it got 79 right.</p>
+    <p class="note">Python, FastAPI, React, SQLite, Ollama with a 4-billion-parameter model. The code is not public yet.</p>
+  </div>
+</div></section>
+
+<section class="band" id="shop" data-x="inventory"><div class="wrap two">
+  <div class="text">
+    <h2>Two people, one last item</h2>
+    <p class="lede">My e-commerce platform splits a shop into five services, with Kafka carrying events between them. Its hardest moment is two orders arriving for the same item at once.</p>
+    <p>Checking stock and then writing it leaves a gap. I closed it by making the check part of the write, in one MongoDB update:</p>
+    <pre tabindex="0"><code>Inventory.findOneAndUpdate(
+  { productId, <b>quantity: { $gte: wanted }</b> },
+  { $inc: { quantity: -wanted } }
+)</code></pre>
+    <p>GitHub Actions starts the whole stack and tests it end to end: one order confirmed, one rejected, and the stock left correct.</p>
+    <div class="links"><a href="https://github.com/zeez000/ecommerce-platform">Source code</a><a href="https://github.com/zeez000/ecommerce-platform/actions/runs/35885094668">A passing test run</a><a href="https://github.com/zeez000/ecommerce-platform/blob/main/docs/ECommerce_Project_Guide_Manual.md">Technical manual</a></div>
+    <p class="note">Node.js, Kafka, MongoDB, Redis, Docker Compose, Kubernetes manifests, Prometheus, Grafana. Runs locally and in CI, not in production.</p>
+  </div>
+  <div class="race glass" id="race">
+    <div><div class="seg" role="group" aria-label="How stock is checked"><button aria-pressed="true" data-m="naive">Check, then write</button><button aria-pressed="false" data-m="mine">One update</button></div><button class="btn" id="buy">Both buy now</button></div>
+    <div class="shelf"><div class="buyer"><h3>Asha</h3><ol></ol></div><div class="stock"><output id="left">1</output>in stock</div><div class="buyer"><h3>Ravi</h3><ol></ol></div></div>
+    <p id="verdict" role="status"></p>
+  </div>
+</div></section>
+
+<section class="band" id="network" data-x="repair"><div class="wrap">
+  <div class="text" style="margin-bottom:46px"><h2>DNS worked. Connections didn’t.</h2>
+  <p class="lede">An incident from building that platform. In a GitHub Codespace, every container could look up the others by name, and none could connect.</p>
+  <div><div class="seg" role="group" aria-label="Firewall state"><button aria-pressed="true" data-n="0">Before the repair</button><button aria-pressed="false" data-n="1">After the repair</button></div></div></div>
+  <div class="net glass" id="net"><svg id="netmap" viewBox="0 0 1000 250" width="1000" height="250" role="img" aria-label="Name lookups pass between two containers while connections are stopped by a firewall rule"></svg>
+  </div>
+  <div class="report"><div><h3>Symptom</h3><p>Service names resolved, but every connection between containers timed out.</p></div><div><h3>Cause</h3><p>Docker had moved to the newer iptables-nft. An old iptables-legacy rule was still there, quietly dropping forwarded traffic.</p></div><div><h3>Repair</h3><p>A script that checks for the stale rule first, then allows traffic between Docker’s networks. It is safe to run twice. <a href="https://github.com/zeez000/ecommerce-platform/blob/main/scripts/fix-codespace-docker-network.sh">Read the script</a></p></div></div>
+</div></section>
+
+<section class="band" id="school" data-x="school"><div class="wrap two flip">
+  <div class="day glass">
+    <div><div class="seg" role="group" aria-label="How a gap is handled"><button aria-pressed="true" data-s="lie">Guess the gap</button><button aria-pressed="false" data-s="gap">SchoolTrack</button></div></div>
+    <ol id="day"></ol><p id="dayNote" class="lede" role="status"></p><p class="note">A made-up school morning.</p>
+  </div>
+  <div class="text">
+    <h2>SchoolTrack never guesses where a child is</h2>
+    <p class="lede">A child is scanned at the school gate, but nobody recorded them boarding the bus. The easy answer is to assume they did.</p>
+    <p>SchoolTrack leaves the gap visible. A later record never fills in an earlier one, and a bus on the map does not prove a child is on it.</p>
+    <dl class="facts"><div><dt>backend test cases</dt><dd>45</dd></div><div><dt>database models</dt><dd>20</dd></div></dl>
+    <div class="links"><a href="https://github.com/zeez000/schooltrack-motion">Source code</a></div>
+    <p class="note">TypeScript, Express, PostgreSQL, Prisma, Docker. All schools and people in it are fictional.</p>
+  </div>
+</div></section>
+
+<section class="band" id="more" data-x="agent"><div class="wrap">
+  <h2>Four smaller builds, same habit</h2>
+  <div class="four">
+    <article class="toy glass wide" id="linux"><div><h3>Linux Digital Detective</h3><p>Watches a server’s processor, memory, disk, one service and one port. When something fails, it captures the processes, open ports and recent logs from that moment.</p></div>
+      <div class="rig"><div class="line" id="line" aria-hidden="true"></div><p class="ev" id="ev" role="status">nginx is running on port 80.</p><button class="btn" id="stop">Stop nginx</button></div>
+      <div class="links"><a href="https://github.com/zeez000/devops/tree/main/linux-digital-detective">Source code</a><span class="note">Python, FastAPI, systemd</span></div></article>
+    <article class="toy glass" id="deepwork"><div><h3>Deep Work Tracker</h3><p>Focus sessions with honest rules. Three pauses are fine. The fourth marks the session as interrupted.</p></div>
+      <div class="rig"><p class="big" id="dw" role="status">Active</p><div class="pips" id="pips" aria-hidden="true"><i></i><i></i><i></i><i></i></div><button class="btn" id="pause">Pause</button></div>
+      <div class="links"><a href="https://github.com/zeez000/deepwork-tracker">Source code</a><span class="note">FastAPI, SQLite, React</span></div></article>
+    <article class="toy glass" id="pashu"><div><h3>PashuAahar</h3><p>An Android app that suggests cattle feed from the daily milk yield, and works without internet.</p></div>
+      <div class="rig"><label for="milk">Milk yield: <b id="milkN">8</b></label><input id="milk" type="range" min="1" max="15" value="8"><p class="big" id="feed" role="status">4 kg maize and mineral mix</p></div>
+      <div class="links"><a href="https://github.com/zeez000/PashuAahar">Source code</a><span class="note">Kotlin, Jetpack Compose</span></div></article>
+    <article class="toy glass wide" id="takween"><div><h3>Takween</h3><p>A website for a 3D printing studio preparing to open in Rajajinagar. It takes no orders yet, and says so.</p></div>
+      <div class="rig"><svg id="print" viewBox="0 0 520 210" width="520" height="210" role="img" aria-label="A vase being printed layer by layer"></svg></div>
+      <div class="links"><a href="https://github.com/zeez000/takween">Source code</a><span class="note">Next.js, TypeScript, Playwright</span></div></article>
+  </div>
+</div></section>
+
+<section class="band" id="fix" data-x="compose"><div class="wrap">
+  <h2>What I can fix for you</h2>
+  <div class="fixes">
+    <div><h3>Containers that keep dying</h3><p>I find out whether it is memory, a missing setting, a bad image or the service next to it, then fix the cause and not just the restart.</p><a href="#docker">How I diagnose one</a></div>
+    <div><h3>Deployments that break</h3><p>I set up a pipeline that builds everything, starts it and tests it before anyone sees it, so mistakes stop at the pipeline.</p><a href="https://github.com/zeez000/ecommerce-platform/blob/main/.github/workflows/ci.yml">A pipeline I built</a></div>
+    <div><h3>Finding out from your customers</h3><p>I add health checks and alerts that say what failed and what to try first, so you hear about it before they do.</p><a href="#linux">Monitoring I wrote</a></div>
+  </div>
+  <p class="note">I’m early in my career. The projects on this page are personal work, and you can read the code of all but Jarvis.</p>
+</div></section>
+
+<section class="band" id="tools" data-x="compose"><div class="wrap">
+  <h2>What I use, and where I used it</h2>
+  <ul class="tools" id="toolList"></ul>
+  <p class="learn">Working knowledge: Kubernetes manifests, Prometheus and Grafana, which I configured for the e-commerce platform but have not run in production. Learning now: AWS, Terraform, Ansible and Jenkins.</p>
+</div></section>
+
+<section class="band end" id="contact" data-x="hero"><div class="wrap">
+  <h2>Something of yours keeps breaking?</h2>
+  <p class="lede">Tell me what it does and when it started. I’m also looking for an entry-level DevOps, cloud or infrastructure role in Bengaluru.</p>
+  <a class="mail" href="mailto:abdzeez000@gmail.com">abdzeez000@gmail.com</a>
+  <div class="links"><button class="btn" id="copy">Copy email</button><a href="https://github.com/zeez000">GitHub</a><a href="https://linkedin.com/in/abdul-azeez-046062249">LinkedIn</a><a href="abdul-azeez-resume.pdf">Résumé</a></div>
+  <footer><button id="motion" class="plainbtn">Pause background</button><span>B.E. Information Science and Engineering, Global Academy of Technology, 2022 to 2026. CGPA 7.68</span><span>Earlier versions of this site: <a href="https://abdulazeez.is-a.dev/">one</a>, <a href="https://zeez000.github.io/portfolio-2/">two</a>, <a href="https://zeez000.github.io/portfolio-v3/">three</a></span></footer>
+</div></section>
+</main>
+
+<div class="lens" id="lens" hidden aria-hidden="true"><span id="lensName"></span></div>
+<aside id="case" class="glass" hidden tabindex="-1" aria-labelledby="caseTitle"></aside>
+<script src="diagnose.js"></script>
+<script src="xray.js"></script>
+<script src="site.js"></script>
+</body>
+</html>
