@@ -165,6 +165,6 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:30px;height:42px;b
 @media(max-width:560px){.top .opt{display:none}}
 .beat{display:flex;align-items:center;gap:14px;font-size:14px;line-height:1.35;color:var(--quiet)}.beat svg{flex:none}.beat polyline{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}.beat b{font-weight:620;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 .plainbtn{border:0;background:none;padding:0;min-height:32px;text-decoration:underline;text-underline-offset:.2em}
-.shot{transform-style:preserve-3d;transform:var(--tilt,none)}.part{position:absolute;display:none;background-image:url(img/docker-detective.webp);border-radius:8px;box-shadow:0 0 0 1px #ffffffd9,0 34px 40px -22px #17201f8c;will-change:transform}.apart .part{display:block}.apart img{opacity:0}
+.shot{transform-style:preserve-3d;transform:var(--tilt,none)}.part{position:absolute;display:none;border-radius:8px;box-shadow:0 0 0 1px #ffffffd9,0 34px 40px -22px #17201f8c;will-change:transform}.apart .part{display:block}.apart img{opacity:0}
 .band .glass{transition:rotate .35s ease-out}.toy,.race,.chat,.day,.answer,.net{--gx:20%;--gy:0%}.band .glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(340px circle at var(--gx) var(--gy),#ffffffa6,transparent 70%)}.band .glass>*{position:relative}.four,.two{perspective:1600px}
-@media(max-width:700px){.beat{display:none}}
+@media(max-width:700px){.beat{display:none}.shot{width:100%;max-width:400px;margin-inline:auto}.shot img{border-radius:22px}pre{font-size:14px}}

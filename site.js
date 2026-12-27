@@ -234,7 +234,7 @@ $('#index').innerHTML = [['docker', 'Docker Detective', 'A container dies'], ['j
   const net = $('#net'), map = $('#netmap'); let fixed = false, seen = false, raf = 0, W = 0, c = [];
   const build = () => {
     const w = net.clientWidth < 640 ? 400 : 1000; if (w === W) return; W = w;
-    const s = w === 400, box = s ? 92 : 200, mid = s ? 206 : 500, t = s ? 14 : 17, lab = box + (s ? 10 : 100);
+    const s = w === 400, box = s ? 92 : 200, mid = s ? 206 : 500, t = s ? 16.5 : 17, lab = box + (s ? 10 : 100);
     map.setAttribute('viewBox', `0 0 ${W} 250`); map.setAttribute('width', W);
     map.innerHTML = `<defs><clipPath id="gate"><rect x="${mid - 30}" y="116" width="60" height="118"/></clipPath></defs>
       <g fill="none" stroke="#8b908c" stroke-width="2"><rect x="1" y="21" width="${box}" height="208" rx="8"/><rect x="${W - box - 1}" y="21" width="${box}" height="208" rx="8"/><path d="M${box + 1} 70H${W - box - 1}M${box + 1} 176H${W - box - 1}" stroke-dasharray="3 9"/></g>
@@ -371,14 +371,22 @@ $('#toolList').innerHTML = [
 
 /* ---------- Docker Detective assembles itself as you scroll ---------- */
 if (!calm) {
-  const shot = $('.shot'), img = $('.shot img'), W = 1360, H = 1092;
-  const parts = [[0, 0, 1360, 60, 260], [0, 60, 352, 1032, 60], [352, 60, 1008, 155, 190], [352, 215, 1008, 620, 0], [352, 835, 1008, 257, 120]].map(([x, y, w, h, z], i) => { const d = document.createElement('div');
-    d.className = 'part'; d.style.cssText = `left:${x / W * 100}%;top:${y / H * 100}%;width:${w / W * 100}%;height:${h / H * 100}%;background-size:${W / w * 100}% ${H / h * 100}%;background-position:${w === W ? 0 : x / (W - w) * 100}% ${y / (H - h) * 100}%`; shot.append(d); return { d, z, i }; });
+  /* The desktop screen and the phone screen are cut into different layers: x, y, width, height, lift */
+  const shot = $('.shot'), small = matchMedia('(max-width:700px)'); let parts = [];
+  const cutScreen = () => {
+    const [W, H, src, list] = small.matches
+      ? [390, 692, 'docker-detective-phone', [[0, 0, 390, 105, 230], [0, 105, 390, 111, 170], [0, 216, 390, 156, 0], [0, 372, 390, 160, 70], [0, 532, 390, 160, 130]]]
+      : [1360, 1092, 'docker-detective', [[0, 0, 1360, 60, 260], [0, 60, 352, 1032, 60], [352, 60, 1008, 155, 190], [352, 215, 1008, 620, 0], [352, 835, 1008, 257, 120]]];
+    parts.forEach(p => p.d.remove());
+    parts = list.map(([x, y, w, h, z], i) => { const d = document.createElement('div'); d.className = 'part';
+      d.style.cssText = `left:${x / W * 100}%;top:${y / H * 100}%;width:${w / W * 100}%;height:${h / H * 100}%;background-image:url(img/${src}.webp);background-size:${W / w * 100}% ${H / h * 100}%;background-position:${w === W ? 0 : x / (W - w) * 100}% ${y / (H - h) * 100}%`; shot.append(d); return { d, z, i }; });
+  };
+  cutScreen();
   let was = -1;
   const place = () => { const r = shot.getBoundingClientRect(), k = clamp((innerHeight * 1.02 - r.top) / (innerHeight * .8)), e = 1 - (1 - k) ** 2, o = 1 - e; if (k === was) return; was = k;
     shot.classList.toggle('apart', k < 1); shot.style.setProperty('--tilt', `perspective(1700px) rotateX(${46 * o}deg) rotateZ(${-24 * o}deg) scale(${1 - .16 * o})`);
     parts.forEach(({ d, z, i }) => { d.style.transform = `translate3d(${(i - 2) * 9 * o}px,0,${(z + 40) * o * (innerWidth < 700 ? .5 : 1)}px)`; }); };
-  addEventListener('scroll', place, { passive: true }); addEventListener('resize', () => { was = -1; place(); }); place();
+  addEventListener('scroll', place, { passive: true }); addEventListener('resize', () => { was = -1; place(); }); small.addEventListener('change', () => { cutScreen(); was = -1; place(); }); place();
 }
 
 /* ---------- Glass leans towards the pointer ---------- */
