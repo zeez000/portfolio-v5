@@ -160,14 +160,22 @@ else {
   const zones = $$('[data-x]').map(sec => { const [name, code, keys] = XRAY[sec.dataset.x], el = document.createElement('div'), pre = document.createElement('pre');
     el.className = 'xr' + (sec.dataset.x === 'jarvis' ? ' big' : ''); el.setAttribute('aria-hidden', 'true');
     pre.innerHTML = (code + '\n\n').repeat(4).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(new RegExp(keys.join('|'), 'g'), '<mark>$&</mark>'); el.append(pre); sec.append(el); return { sec, el, name }; });
-  let x = innerWidth / 2, y = innerHeight * .5, on = false, tick = 0;
-  const place = () => { tick = 0; if (!on) return; if (touch) { x = innerWidth / 2; y = innerHeight * .46; }
+  let x = innerWidth / 2, y = innerHeight * .5, on = false, tick = 0, dragged = false, grab = null;
+  const place = () => { tick = 0; if (!on) return; x = clamp(x, 0, innerWidth); y = clamp(y, 62, innerHeight);
+    lens.classList.toggle('up', y + lens.offsetHeight / 2 + 70 > innerHeight);
     lens.style.transform = `translate(${x}px,${y}px)`; let name = '';
     for (const z of zones) { const r = z.sec.getBoundingClientRect(); z.el.style.setProperty('--lx', x - r.left + 'px'); z.el.style.setProperty('--ly', y - r.top + 'px'); if (y >= r.top && y < r.bottom) name = z.name; }
-    if ($('#lensName').textContent !== name) $('#lensName').textContent = name; };
+    if (touch && !dragged) name = 'Drag me around'; const tag = $('#lensName'); if (tag.textContent !== name) tag.textContent = name;
+    const half = tag.offsetWidth / 2 + 10; tag.style.marginLeft = clamp(x, half, Math.max(half, innerWidth - half)) - x + 'px'; };
   const ask = () => { if (on && !tick) tick = requestAnimationFrame(place); };
   const set = v => { on = v; btn.setAttribute('aria-pressed', v); root.classList.toggle('xon', v); lens.hidden = !v; root.style.setProperty('--r', (innerWidth < 700 ? 130 : 195) + 'px'); if (v) place(); };
-  btn.onclick = e => { if (!on && !touch) { x = innerWidth * .5; y = innerHeight * .5; } set(!on); };
+  /* On a phone the lens is dragged by finger; the rest of the page still scrolls. A tap goes through to what is under it. */
+  if (touch) lens.classList.add('grab');
+  lens.addEventListener('pointerdown', e => { grab = { dx: x - e.clientX, dy: y - e.clientY, sx: e.clientX, sy: e.clientY, moved: false }; try { lens.setPointerCapture(e.pointerId); } catch {} });
+  lens.addEventListener('pointermove', e => { if (!grab) return; if (Math.hypot(e.clientX - grab.sx, e.clientY - grab.sy) > 6) grab.moved = dragged = true; if (grab.moved) { x = e.clientX + grab.dx; y = e.clientY + grab.dy; ask(); } });
+  lens.addEventListener('pointercancel', () => { grab = null; });
+  lens.addEventListener('pointerup', e => { const tap = grab && !grab.moved; grab = null; if (!tap) return; lens.style.pointerEvents = 'none'; const under = document.elementFromPoint(e.clientX, e.clientY)?.closest('a,button,input,textarea'); lens.style.pointerEvents = ''; if (under) { under.focus({ preventScroll: true }); under.click(); } });
+  btn.onclick = e => { if (!on) { x = innerWidth * .5; y = innerHeight * (touch ? .46 : .5); } set(!on); };
   addEventListener('pointermove', e => { if (e.pointerType !== 'touch') { x = e.clientX; y = e.clientY; ask(); } }); addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask);
   addEventListener('keydown', e => { if (e.key === 'Escape' && on) set(false); });
 }
