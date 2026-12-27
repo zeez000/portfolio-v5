@@ -127,8 +127,8 @@ function breakIt(kind, at) {
     if (innerWidth < 901) $('.dock').scrollIntoView({ block: 'end' }); });
 }
 function mend() {
-  if (!fault || busy) return; busy = true; box.hidden = true; scrub.disabled = $('#rewind').disabled = $('#mend').disabled = true; $$('.faults button').forEach(b => b.disabled = true);
-  animate(0, 300 + 1100 * u, () => { fault = null; busy = false; u = 0; stage.style.height = ''; render(); shards.innerHTML = $('#marks').innerHTML = ''; document.documentElement.classList.remove('on'); stage.classList.add('mended'); $$('.faults button').forEach(b => b.disabled = false); tell.innerHTML = 'Repaired. Break it another way, or <a href="#try">try your own error</a>.'; });
+  if (!fault || busy) return; const kind = Object.keys(FAULTS).find(k => FAULTS[k] === fault); busy = true; box.hidden = true; scrub.disabled = $('#rewind').disabled = $('#mend').disabled = true; $$('.faults button').forEach(b => b.disabled = true);
+  animate(0, 300 + 1100 * u, () => { fault = null; busy = false; u = 0; stage.style.height = ''; render(); shards.innerHTML = $('#marks').innerHTML = ''; document.documentElement.classList.remove('on'); stage.classList.add('mended'); $$('.faults button').forEach(b => b.disabled = false); if (document.activeElement === document.body) $(`[data-f=${kind}]`).focus({ preventScroll: true }); tell.innerHTML = 'Repaired. Break it another way, or <a href="#try">try your own error</a>.'; });
 }
 function openCase() {
   const c = fault;
@@ -148,6 +148,8 @@ let turn = 0;
 face.onclick = e => { if (e.target.closest('a') || fault) return; const r = face.getBoundingClientRect(); breakIt(['leak', 'data', 'typo'][turn++ % 3], [clamp((e.clientX - r.left) / r.width, .04, .96), clamp((e.clientY - r.top) / r.height, .04, .96)]); };
 $('.hero').addEventListener('pointermove', e => { if (calm || busy || e.pointerType === 'touch') return; stage.style.setProperty('--ry', (e.clientX / innerWidth - .5) * 7 + 'deg'); stage.style.setProperty('--rx', (.5 - e.clientY / innerHeight) * 5 + 'deg'); });
 addEventListener('keydown', e => { if (e.key === 'Escape') box.hidden = true; });
+/* The diagnosis belongs to the glass: put it away once the glass is off screen */
+new IntersectionObserver(e => { if (!e[0].isIntersecting) box.hidden = true; }).observe($('.hero'));
 let wide = innerWidth; addEventListener('resize', () => { if (fault && innerWidth !== wide) { stage.classList.remove('bare', 'broken'); stage.style.height = ''; stage.style.height = stage.offsetHeight + 'px'; prepare(hit); render(); } wide = innerWidth; });
 render();
 
