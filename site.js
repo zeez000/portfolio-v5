@@ -98,7 +98,7 @@ function render() {
   scrub.setAttribute('aria-valuetext', $('#clock').textContent);
 }
 function animate(to, ms, done) {
-  cancelAnimationFrame(raf); if (calm || !ms) { u = to; render(); done?.(); return; }
+  cancelAnimationFrame(raf); if (calm || !ms) { u = to; render(); reveal(); done?.(); return; }
   const from = u; let t0 = 0;
   const step = t => { t0 ||= t; const k = Math.min(1, (t - t0) / ms); u = from + (to - from) * k; render(); reveal(); k < 1 ? raf = requestAnimationFrame(step) : done?.(); };
   raf = requestAnimationFrame(step);
@@ -110,11 +110,13 @@ function drawClues() {
 /* While rewinding, each clue appears as the bar passes it */
 function reveal() {
   if (busy || !fault) return; let fresh = false;
-  fault.clues.forEach(([s, , root], i) => { if (!fault.got[i] && u <= uOf(s) + .012) { fault.got[i] = fresh = true; if (root && !solved) { solved = true; tell.textContent = 'There it is. ' + fault.lesson; setTimeout(() => fault && openCase(), calm ? 0 : 900); } } });
+  fault.clues.forEach(([s, , root], i) => { if (!fault.got[i] && u <= uOf(s) + .012) { fault.got[i] = fresh = true; if (root && !solved) { solved = true; tell.textContent = 'There it is. ' + fault.lesson; const f = fault; setTimeout(() => { if (fault === f && solved && !busy) openCase(); }, calm ? 0 : 900); } } });
   if (fresh) drawClues();
 }
 function breakIt(kind, at) {
-  if (busy) return; box.hidden = true; document.documentElement.classList.add('on');
+  if (busy) return; box.hidden = true;
+  if (!fault) stage.style.height = stage.offsetHeight + 'px';   /* hold the page still while the glass changes */
+  document.documentElement.classList.add('on');
   fault = FAULTS[kind]; fault.got = []; solved = false; busy = true; u = 0; hit = at || fault.hit;
   stage.classList.remove('mended'); stage.style.setProperty('--rx', '0deg'); stage.style.setProperty('--ry', '0deg');
   prepare(hit); drawClues(); render(); scrub.disabled = $('#rewind').disabled = $('#mend').disabled = true; $$('.faults button').forEach(b => b.disabled = true);
@@ -125,19 +127,19 @@ function breakIt(kind, at) {
     if (innerWidth < 901) $('.dock').scrollIntoView({ block: 'end' }); });
 }
 function mend() {
-  if (!fault || busy) return; busy = true; box.hidden = true; $$('.faults button').forEach(b => b.disabled = true);
-  animate(0, 300 + 1100 * u, () => { fault = null; busy = false; u = 0; render(); shards.innerHTML = $('#marks').innerHTML = ''; document.documentElement.classList.remove('on'); stage.classList.add('mended'); $$('.faults button').forEach(b => b.disabled = false); tell.innerHTML = 'Repaired. Break it another way, or <a href="#try">try your own error</a>.'; });
+  if (!fault || busy) return; busy = true; box.hidden = true; scrub.disabled = $('#rewind').disabled = $('#mend').disabled = true; $$('.faults button').forEach(b => b.disabled = true);
+  animate(0, 300 + 1100 * u, () => { fault = null; busy = false; u = 0; stage.style.height = ''; render(); shards.innerHTML = $('#marks').innerHTML = ''; document.documentElement.classList.remove('on'); stage.classList.add('mended'); $$('.faults button').forEach(b => b.disabled = false); tell.innerHTML = 'Repaired. Break it another way, or <a href="#try">try your own error</a>.'; });
 }
 function openCase() {
   const c = fault;
   box.innerHTML = `<div class="by"><span>Docker Detective</span><button id="caseX">Close</button></div><h2 id="caseTitle">${esc(c.title)}</h2><p>${esc(c.lesson)}</p>
     <div class="acts"><button class="btn full" id="fixIt">Repair the page</button></div>
-    <div><h4>Evidence</h4><ul>${list(c.because)}</ul></div><div><h4>What to try</h4><ol>${list(c.tries)}</ol></div><pre>${esc(c.log)}</pre>
+    <div><h3>Evidence</h3><ul>${list(c.because)}</ul></div><div><h3>What to try</h3><ol>${list(c.tries)}</ol></div><pre>${esc(c.log)}</pre>
     <p class="note">The page acts out the fault. The diagnosis is what Docker Detective’s own rules say about its demo container “${c.name}”.</p>`;
   box.hidden = false; box.scrollTop = 0; $('#caseX').onclick = () => { box.hidden = true; scrub.focus({ preventScroll: true }); }; $('#fixIt').onclick = mend;
 }
 $$('.faults button').forEach(b => b.onclick = () => breakIt(b.dataset.f));
-scrub.oninput = () => { cancelAnimationFrame(raf); u = scrub.value / 1000; render(); reveal(); };
+scrub.oninput = () => { if (busy || !fault) return; cancelAnimationFrame(raf); u = scrub.value / 1000; render(); reveal(); };
 $('#rewind').onclick = () => { if (!busy && fault) animate(uOf(fault.clues.find(c => c[2])[0]), 2600 * Math.max(.3, u)); };
 $('#mend').onclick = mend;
 $('#clues').onclick = e => { const b = e.target.closest('button'); if (b && fault && !busy) animate(uOf(fault.clues[b.dataset.i][0]), 700); };
@@ -146,11 +148,12 @@ let turn = 0;
 face.onclick = e => { if (e.target.closest('a') || fault) return; const r = face.getBoundingClientRect(); breakIt(['leak', 'data', 'typo'][turn++ % 3], [clamp((e.clientX - r.left) / r.width, .04, .96), clamp((e.clientY - r.top) / r.height, .04, .96)]); };
 $('.hero').addEventListener('pointermove', e => { if (calm || busy || e.pointerType === 'touch') return; stage.style.setProperty('--ry', (e.clientX / innerWidth - .5) * 7 + 'deg'); stage.style.setProperty('--rx', (.5 - e.clientY / innerHeight) * 5 + 'deg'); });
 addEventListener('keydown', e => { if (e.key === 'Escape') box.hidden = true; });
-let wide = innerWidth; addEventListener('resize', () => { if (fault && !busy && innerWidth !== wide) { prepare(hit); render(); } wide = innerWidth; });
+let wide = innerWidth; addEventListener('resize', () => { if (fault && innerWidth !== wide) { stage.classList.remove('bare', 'broken'); stage.style.height = ''; stage.style.height = stage.offsetHeight + 'px'; prepare(hit); render(); } wide = innerWidth; });
 render();
 
 /* ---------- X-ray ---------- */
-{
+if (typeof XRAY === 'undefined') $('#xray').hidden = true;
+else {
   const btn = $('#xray'), lens = $('#lens'), root = document.documentElement, touch = matchMedia('(hover:none)').matches;
   const zones = $$('[data-x]').map(sec => { const [name, code, keys] = XRAY[sec.dataset.x], el = document.createElement('div'), pre = document.createElement('pre');
     el.className = 'xr' + (sec.dataset.x === 'jarvis' ? ' big' : ''); el.setAttribute('aria-hidden', 'true');
@@ -175,6 +178,7 @@ render();
   const show = (html, fresh) => { out.classList.remove('new'); void out.offsetWidth; out.innerHTML = html; if (fresh) out.classList.add('new'); };
   const empty = () => show('<h3>Your diagnosis appears here</h3><p>You get the likely cause, how sure it is, the line that gave it away and what to try first.</p><p>It knows the common ways containers fail: memory, ports, passwords, missing files, packages and settings, full disks, wrong processors, and services that cannot find each other.</p><p class="note">These are fixed rules, not AI. If it doesn’t recognise something, it says so.</p>');
   const run = move => {
+    if (typeof Detective === 'undefined') { show('<h3>The diagnosis rules did not load</h3><p>Refresh the page and try again.</p>'); return; }
     const text = log.value.trim(); if (!text) { show('<h3>Paste something first</h3><p>The last 20 or so lines of the log are usually enough.</p>'); return; }
     const f = Detective.read(text), v = Detective.explain(f), known = f.logs.some(l => /error|exception|fatal|panic|traceback|failed|killed|denied|refused|cannot|can't|not found|missing/i.test(l));
     if (!v) show('<h3>This looks like a normal stop</h3><p>It exited with code 0, which means the program finished without reporting a problem.</p><p>If it should have kept running, check that its start command does not end by itself.</p>', true);
@@ -379,13 +383,14 @@ if (!calm) {
       : [1360, 1092, 'docker-detective', [[0, 0, 1360, 60, 260], [0, 60, 352, 1032, 60], [352, 60, 1008, 155, 190], [352, 215, 1008, 620, 0], [352, 835, 1008, 257, 120]]];
     parts.forEach(p => p.d.remove());
     parts = list.map(([x, y, w, h, z], i) => { const d = document.createElement('div'); d.className = 'part';
-      d.style.cssText = `left:${x / W * 100}%;top:${y / H * 100}%;width:${w / W * 100}%;height:${h / H * 100}%;background-image:url(img/${src}.webp);background-size:${W / w * 100}% ${H / h * 100}%;background-position:${w === W ? 0 : x / (W - w) * 100}% ${y / (H - h) * 100}%`; shot.append(d); return { d, z, i }; });
+      d.style.cssText = `left:${x / W * 100}%;top:${y / H * 100}%;width:${w / W * 100}%;height:${h / H * 100}%;background-image:url(img/${src}.webp);background-size:${W / w * 100}% ${H / h * 100}%;background-position:${w === W ? 0 : x / (W - w) * 100}% ${y / (H - h) * 100}%`; d.style.zIndex = z; d.style.transformOrigin = `${(W / 2 - x) / w * 100}% ${(H / 2 - y) / h * 100}%`; shot.append(d); return { d, z, i }; });
   };
   cutScreen();
   let was = -1;
   const place = () => { const r = shot.getBoundingClientRect(), k = clamp((innerHeight * 1.02 - r.top) / (innerHeight * .8)), e = 1 - (1 - k) ** 2, o = 1 - e; if (k === was) return; was = k;
-    shot.classList.toggle('apart', k < 1); shot.style.setProperty('--tilt', `perspective(1700px) rotateX(${46 * o}deg) rotateZ(${-24 * o}deg) scale(${1 - .16 * o})`);
-    parts.forEach(({ d, z, i }) => { d.style.transform = `translate3d(${(i - 2) * 9 * o}px,0,${(z + 40) * o * (innerWidth < 700 ? .5 : 1)}px)`; }); };
+    shot.classList.toggle('apart', k < 1); /* every layer carries the whole transform itself: WebKit misplaces layers nested in a 3D parent */
+    const tilt = `perspective(1700px) rotateX(${46 * o}deg) rotateZ(${-24 * o}deg) scale(${1 - .16 * o})`;
+    parts.forEach(({ d, z, i }) => { d.style.transform = `${tilt} translate3d(${(i - 2) * 9 * o}px,0,${(z + 40) * o * (innerWidth < 700 ? .5 : 1)}px)`; }); };
   addEventListener('scroll', place, { passive: true }); addEventListener('resize', () => { was = -1; place(); }); small.addEventListener('change', () => { cutScreen(); was = -1; place(); }); place();
 }
 
