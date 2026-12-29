@@ -202,7 +202,7 @@ else {
 }
 
 /* ---------- Index ---------- */
-$('#index').innerHTML = [['docker', 'Docker Detective', 'A container dies'], ['jarvis', 'Jarvis', 'An assistant doesn’t know, or is told wrong'], ['shop', 'E-commerce platform', 'Two people buy the last item'], ['network', 'Codespaces incident', 'Names resolve, connections don’t'], ['school', 'SchoolTrack', 'Nobody recorded a child boarding'], ['linux', 'Linux Digital Detective', 'nginx goes down'], ['deepwork', 'Deep Work Tracker', 'One pause too many'], ['pashu', 'PashuAahar', 'No internet on the farm'], ['takween', 'Takween', 'A studio that isn’t open yet']]
+$('#index').innerHTML = [['docker', 'Docker Detective', 'A container dies'], ['jarvis', 'Jarvis', 'An assistant doesn’t know, or is told wrong'], ['shop', 'E-commerce platform', 'Two people buy the last item'], ['network', 'Codespaces incident', 'Names resolve, connections don’t'], ['school', 'SchoolTrack', 'Nobody recorded a child boarding'], ['linux', 'Linux Digital Detective', 'nginx goes down'], ['deepwork', 'Deep Work Tracker', 'One pause too many'], ['pashu', 'PashuAahar', 'No internet on the farm'], ['takween', 'Takween', 'A custom part, from idea to enquiry']]
   .map(([id, n, f]) => `<li><a href="#${id}"><b>${n}</b><span>${f}</span></a></li>`).join('');
 
 /* ---------- Jarvis ---------- */
